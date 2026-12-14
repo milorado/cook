@@ -8,6 +8,8 @@ Bar: composition [99.9] | light [99.9] | color [99.9] | materials [99.9] | detai
 Calibration offset: [none yet] (from [user estimate, date])
 Usage: [5h window], about 20% per hour, never 100%
 Gate: stills approved [no] | final render [not started]
+Disk: floor [10 GB] | archive [path / none] | free at last check [N GB]
+Critic noise: [not measured] (same stills scored twice: spread [N] points)
 Best so far: round [N], `cook/stills/r[NN]/`, [commit or snapshot]
 
 ## Decisions
@@ -50,11 +52,15 @@ Measured (command and result):
 Not checked this round:
 - [what, and why]
 
+Pairwise judging (if used): change | shots | new votes, old votes, same | kept or reverted
+- [change] | [S01, S04] | [5, 1, 3] | [kept]
+
 Top gaps from critics:
 1. [shot, region, what is wrong, what to change]
 2. [ ]
 3. [ ]
 
 Progress note sent: [time]
-Stop check: bar [no] | floor [no] | stills approved [no] | final checked [no] -> [next round / ship / stop at cap]
+Disk: [N GB free], archived [rounds] to [path]
+Stop check: bar [no] | plateau [no, N of 8 rounds inside the noise] | floor [no] | stills approved [no] | final checked [no] -> [next round / ask for approval / ship / stop at cap]
 Next focus: [ ]

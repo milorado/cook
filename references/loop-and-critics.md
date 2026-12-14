@@ -64,6 +64,28 @@ and sound (write "not reviewed" if you cannot hear it).
 List the 5 weakest moments with timecodes, what is wrong and what to change.
 ```
 
+## Blind pairwise judging
+
+Absolute scores answer "how good is it", which critics answer noisily. Pairwise judging answers "is the new render better than the old one", which judges answer reliably. Use it for keep-or-revert decisions once the critic medians stop moving beyond their noise, and for any change too small for scores to see.
+
+- Render the affected shots before and after the change, same cameras, same settings.
+- Per shot, three judges with fresh context get the reference and the two renders, labeled 1 and 2 only. Swap the order for at least one judge so position does not decide. A different model as one judge helps.
+- Each judge answers: which render is closer to the reference, the margin (clear, slight, none) and one sentence why.
+- Keep the change when it wins more votes than it loses and no shot loses all three votes. Revert it when it loses, and also when it wins overall but loses on the shot it was made for. Log every vote in ROUNDS.md.
+- A near miss is worth one scoped retry: the same idea limited to where it helped.
+- Judges sometimes disagree with critics on taste (warm haze, bright lights, strong reflections). When the two disagree, the user's feedback decides. Without it, prefer the judges for keep-or-revert and the critics for what to work on next.
+
+Prompt for a pair:
+
+```text
+You are an art director judging a render against a target image.
+Open the three images: TARGET [path], RENDER 1 [path], RENDER 2 [path].
+The renders show the same scene from the same camera with some differences, small or spread over several areas.
+Look at both at full size. Which render is closer to the TARGET in overall look (light, color, composition,
+materials, detail), and which has fewer visible defects? Say "same" only if you truly cannot choose.
+Answer: closer (1, 2 or same), margin (clear, slight, none), and one sentence naming what decided it.
+```
+
 ## User feedback
 
 - Log the user's exact words in the inbox in ROUNDS.md and handle them before critic items.
@@ -107,3 +129,4 @@ Usage limits:
 - If a round lowers a score, fix it or go back to the best round before moving on, and log why.
 - Goal, loop and long-run modes are optional. If one re-prompts you automatically, make its done condition the Stop check in SKILL.md, so it ends when the work is done instead of re-prompting in circles.
 - When the user writes "continue", run the next round. Do not answer with a recap.
+- Check free disk at every round boundary. Archive rounds older than the last two (copy, verify, delete the local copy) as SKILL.md's Workspace section says. Each parallel subagent also writes transcripts and scratch files: count about 0.1 to 0.5 GB per builder when planning a wide round on a small disk.

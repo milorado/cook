@@ -21,7 +21,7 @@ All run state lives in `cook/` at the project root. These files are your memory 
 | `cook/SHOTS.md` | One shot per reference: camera, framing, what to take from it. |
 | `cook/ROUNDS.md` | The ledger. Copy `templates/ROUNDS.md` and add one entry per round. |
 | `cook/refs/` | The references, numbered R01, R02 for images and V01, V02 for videos. |
-| `cook/stills/rNN/`, `cook/compare/rNN/` | Renders and side-by-side images of round NN. |
+| `cook/stills/rNN/`, `cook/compare/rNN/` | Renders and side-by-side images of round NN. Archived once they are two rounds old (see Workspace). |
 
 ## Start or resume
 
@@ -30,13 +30,19 @@ All run state lives in `cook/` at the project root. These files are your memory 
 - `cook/` holds a shipped run: move it to `cook-archive/<date>/` and start at step 1.
 - No `cook/` folder: start at step 1.
 
+## Workspace
+
+- Work only inside the project folder that BRIEF.md names. Create, change and delete files only there and in the archive folder the user approved at intake. Never touch other files on any drive, never reformat or empty a drive, and never delete caches or files you did not make without asking.
+- Check free disk space at every round boundary and keep at least the floor in BRIEF.md (default 10 GB). Round stills, comparison images, clips and video frames are the bulk. When a round is logged and two rounds old, copy its folders to the archive, verify the copy, then delete the local folders. No archive approved: stop at the floor and report it, do not delete to make room.
+- A run must never stall on a full disk. If it gets close anyway, finish the round, log it, and say so in the progress note.
+
 ## The Cook Loop
 
 ### 1. Intake (once)
 
 Ask every open question in one message, each with a default, so the user can answer by number or reply "defaults". Skip what the prompt, the attachments or a filled `templates/brief.md` already answer. If nothing is open, say so and start. Questions and defaults: `references/intake.md`.
 
-Collect: what to build, references, bar, time budget, hard rules, deliverable, hardware, usage limits, and what you may download or publish.
+Collect: what to build, the project folder, references, bar, time budget, hard rules, deliverable, hardware, usage limits, disk floor and archive folder, and what you may download or publish.
 
 Then write `cook/BRIEF.md` and `cook/ROUNDS.md` and start. From now on, never ask a question. The user may be asleep. Decide, log the decision under Decisions in ROUNDS.md, and keep working.
 
@@ -83,6 +89,7 @@ Each round:
 4. Make side-by-side images: reference left, render right.
 5. Measure what can be measured: color per region, frame time, seconds per rendered frame.
 6. Score with fresh-context critics: subagents with zero context that get only the side-by-side images and the rubric, optionally from another model. Your own score is logged, never decisive.
+   Critic scores are noisy: medians move 5 to 10 points between runs on the same stills. Once they stop moving beyond that noise, keep or revert each change by blind pairwise judging (old and new render against the reference, three judges, order swapped) and keep a change only when it wins. Details: `references/loop-and-critics.md`.
 7. Log the round in `cook/ROUNDS.md`.
 8. Send the stills to the user (Gate) and keep going.
 9. Run the Stop check. If it fails, start the next round now.
@@ -93,20 +100,24 @@ Never stop when it first works. Never claim a check that was not run. If somethi
 
 - After every round, send the stills with a short note: what changed, scores, next focus. Do not pause, and do not end your turn to wait for a reply.
 - User feedback beats critic priorities. Log the exact words and address them in the next round.
-- Never start the final render, or any other long and costly export, before the user approves the stills in chat. While you wait, keep refining and test the render pipeline on a few short frames.
+- Never start the final render, or any other long and costly export, before the user approves the stills in chat. While you wait, keep refining with pairwise-judged changes and test the render pipeline on a few short frames.
+- While the user is trying a live build, do not change the code it runs.
+- If a goal or loop mode keeps re-prompting you while the only open item is the user's reply, answer in one line that you are waiting on them. Do not start work that changes what they are reviewing.
 
 ### 8. Ship
 
-After approval, render the final deliverable and check the file. For a video on X: the first frame is the thumbnail and must be impressive, best scene first, a new scene every 6 to 7 seconds, no text on screen, licensed music credited, 1080p 30fps is enough. For a public repo: README, credits, the real prompt and honest numbers. Push or publish only if BRIEF.md allows it. Details: `references/ship.md`.
+After approval, render the final deliverable and check the file. For a video from a browser build, `scripts/final-render.mjs` renders it frame by frame with motion blur, antialiasing and an offline soundtrack, and `scripts/frame-check.mjs` measures the result and pulls out every suspect moment to look at. Look at the last second of every scene: camera paths that pass through geometry are the most common defect. For a video on X: the first frame is the thumbnail and must be impressive, best scene first, a new scene every 6 to 7 seconds, no text on screen, licensed music credited, 1080p 30fps is enough. For a public repo: README, credits, the real prompt and honest numbers. Push or publish only if BRIEF.md allows it. Details: `references/ship.md`.
 
 ## Stop check
 
 Stop only when all of these are true:
-- Every dimension in every shot meets the bar, by critic median after calibration.
+- Every dimension in every shot meets the bar by critic median after calibration, or the run has plateaued (below).
 - The time floor is reached (capped jobs have no floor).
-- The user approved the stills, and the final deliverable is rendered and its file checked.
+- The user approved the stills, and the final deliverable is rendered, frame-checked and its file checked.
 
-Done before the floor means the bar was read too low. Reread the references at full size, check far distance, color and the weakest shot, and start another round. If a hard cap or a usage stop comes first, finish the round, log it and report plainly what is still below the bar.
+Plateau: the floor is reached, the critic medians have stayed within their noise for 8 rounds in a row, and the last 3 rounds of pairwise-judged changes kept nothing a viewer would notice. Measure the noise once: score the same stills twice. Declare the plateau in ROUNDS.md, write in plain words what is still below the bar, send the stills with honest numbers and ask the user to approve them or say what to change. A plateau hands the decision to the user. It is not a pass.
+
+Done before the floor means the bar was read too low. Reread the references at full size, check far distance, color and the weakest shot, and start another round. If a hard cap, a usage stop or the disk floor comes first, finish the round, log it and report plainly what is still below the bar.
 
 ## Never
 
@@ -117,6 +128,8 @@ Done before the floor means the bar was read too low. Reread the references at f
 - Report a number you did not measure or a check you did not run.
 - Use 100% of a usage window.
 - Put API keys, tokens or private information in anything you publish.
+- Touch files outside the project folder and the approved archive.
+- Let the disk fill up, or delete what you did not make to free space.
 
 ## Files in this skill
 
@@ -130,3 +143,5 @@ Done before the floor means the bar was read too low. Reread the references at f
 | `templates/brief.md` | When a user wants to write the brief themselves. |
 | `templates/ROUNDS.md` | At the start of a run: copy it to `cook/ROUNDS.md`. |
 | `scripts/side-by-side.mjs` | Every round: reference left, render right, one row per shot. |
+| `scripts/final-render.mjs` | Step 8: the final video from a browser build, frame by frame, restart-safe. |
+| `scripts/frame-check.mjs` | Step 8: measures the final file and extracts every suspect moment. |

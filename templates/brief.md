@@ -20,7 +20,7 @@ Rules
 - Sound: [code-made only if it truly holds up, otherwise free licensed music and sound effects, credit the artists].
 - Do not use: eyebrow labels, monospace uppercase text, random serif fonts, purple gradients, beige, 01/02/03 counters, glowing orbs, shockwave rings, decorative particles, em dashes, [your own bans].
 - My GPU is [weak, for example an integrated Radeon 780M]. Keep it efficient and get the quality from offline rendering.
-- Work only inside this project folder.
+- Work only inside this project folder: [path]. Archive old round stills to [path / nowhere]. Keep at least [10 GB] free.
 
 Time
 - This takes at least [8h]. If you are done after [2h], something is wrong. [Small job instead: hard cap of 1.5h.]

@@ -25,7 +25,9 @@ Number the questions and ask only the open ones.
 | 7 | What hardware renders it? | A weak integrated GPU: realtime kept cheap, quality from offline rendering. |
 | 8 | What usage limits apply? | A 5h window: about 20% per hour, about 99% per window, never 100%. |
 | 9 | May I download audio, push to a public repo or publish anything? | Download free licensed audio only and credit it. Prepare the repo locally, do not push or publish. |
-| 10 | Anything else before you leave? | Nothing. |
+| 10 | Which folder is the project, and where may old round stills be archived? | The current project folder. No archive: stop at the disk floor and report. |
+| 11 | How much free disk must stay free? | 10 GB. |
+| 12 | Anything else before you leave? | Nothing. |
 
 End the message with: "If you have anything else, tell me now. After this I work without asking until it is done."
 
@@ -61,6 +63,9 @@ Usage: [5h window, about 20% per hour, never 100%].
 Hardware: [GPU]. Realtime cheap, final quality offline.
 Deliverable: [approved stills, then a 1 minute video at 1080p 30fps / realtime demo / UI].
 Permissions: download [yes/no], push [yes/no], publish [yes/no].
+Folder: [absolute path]. Only this folder and the archive are touched.
+Disk: keep [10 GB] free. Archive: [path / none].
+Critic noise: [not measured yet]. Plateau: 8 rounds inside the noise and 3 rounds of pairwise judging keeping nothing visible.
 User's words: "[the key lines of the prompt, verbatim]"
 ```
 

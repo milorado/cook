@@ -60,6 +60,10 @@ For UI, map them: composition to layout and spacing, materials to typography and
 
 99.9% is probably not reachable. That is the point: the number tells the model the job is not done when it first works. For video, state what the references score (about 8.5/10) and set the target above it (9/10 or more). Use one number per dimension, not one overall number, so the weakest dimension cannot hide behind the others.
 
+Because the bar is out of reach, it cannot be the only way a run ends. A long three.js run (44 rounds) went from critic medians near 25 to about 52 in its first 20 rounds, then stayed between 45 and 60 for the next 24 while blind pairwise judges kept preferring most of the changes made in between. The critics had stopped seeing progress the judges still saw. Two consequences:
+- Measure the critics' noise once per run: score the same stills twice with fresh critics. Typical spread is 5 to 10 points on a 100-point scale. A round-to-round change smaller than that is not a signal.
+- When the medians stay inside the noise, switch keep-or-revert decisions to blind pairwise judging (`loop-and-critics.md`), and use the plateau rule in the Stop check of SKILL.md so the run hands the decision to the user instead of looping forever.
+
 ## Calibration
 
 - Models rate their own work too high, and critics share some of that bias.

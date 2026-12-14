@@ -10,12 +10,22 @@ An agent skill for ambitious visual builds that have to hold up next to referenc
 
 </div>
 
+## About this fork
+
+This is a fork of [Leonxlnx/cook](https://github.com/Leonxlnx/cook) by Leon Lin. It adds what a 44-round, three-week three.js run taught us:
+
+- **A run that can end.** The 99.9 bar stays as the stretch target, but the Stop check now also accepts a declared plateau: the floor is reached, critic medians have stayed inside their measured noise for 8 rounds, and blind pairwise judging keeps nothing visible. The run then hands the decision to the user instead of looping. Goal and loop modes that keep re-prompting while only the user's reply is open get a one-line answer, not new work.
+- **Blind pairwise judging.** Critic medians swing 5 to 10 points between runs on the same stills. Old and new renders judged side by side against the reference by three blind judges, order swapped, decide what to keep once the scores stop moving.
+- **Workspace and disk rules.** Work only in the project folder and an approved archive. Check free disk every round and archive old round stills instead of letting the disk fill up.
+- **A final-render script.** `scripts/final-render.mjs` renders a browser build frame by frame with motion blur, antialiasing and an offline soundtrack, restart-safe, and joins scenes with dissolves.
+- **A frame check.** `scripts/frame-check.mjs` measures the final file (format, loudness, black, frozen, sudden jumps) and extracts every suspect moment and the end of every scene for a look, which is where camera paths run into geometry.
+
 ## Install
 
 Use the [skills CLI](https://github.com/vercel-labs/skills) for supported agents:
 
 ```text
-npx skills add Leonxlnx/cook
+npx skills add milorado/cook
 ```
 
 Manual locations:
@@ -66,6 +76,8 @@ references/ship.md            final render, video spec, repo, numbers
 templates/brief.md            fill-in prompt for your own runs
 templates/ROUNDS.md           the round ledger
 scripts/side-by-side.mjs      reference left, render right, one row per shot
+scripts/final-render.mjs      final video of a browser build, frame by frame, restart-safe
+scripts/frame-check.mjs       measures the final file and extracts suspect moments
 ```
 
 Build a comparison image yourself:
@@ -105,4 +117,4 @@ All demos: [leonlin.de/demos](https://leonlin.de/demos)
 
 ## License
 
-MIT. Made by Leon Lin ([@LexnLin](https://x.com/LexnLin)).
+MIT. Made by Leon Lin ([@LexnLin](https://x.com/LexnLin)). Fork changes by [milorado](https://github.com/milorado), same license.
