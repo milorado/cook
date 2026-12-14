@@ -7,6 +7,10 @@
 - Measure seconds per frame and estimate the full render. Put the estimate in the progress note. Final renders on a laptop take hours: the Athenaion 4K render took about 13h of GPU time on an integrated GPU.
 - Write frames to disk and skip existing frames on restart, so a crash or a usage stop does not cost the whole render.
 - For a browser build, `scripts/final-render.mjs` does all of this: it drives the page in headless Chrome, renders each scene frame by frame with K jittered passes (motion blur across the shutter, antialiasing, soft shadows), skips frames already on disk, asks the page for an offline soundtrack along the same camera path if it can make one, and joins the scenes with dissolves. The header of the script lists the small API the page has to expose. A 60 second film at 12 passes took about 45 minutes on an Apple M4.
+- **Path-traced finals.** When the bar is about light (bounce light, soft area shadows, light through leaves), the page can path-trace its final frames with `gkjohnson/three-gpu-pathtracer` (MIT, now with a WebGPU path) instead of rasterising, and run `final-render.mjs --spp 256`.
+  - Raster for the realtime build, path tracing for the film. The look must stay the same scene, so match exposure and the sky between the two.
+  - Test 2-3 frames first: path tracing costs seconds per frame, and huge instanced scenes may need the hero area as real geometry with impostors behind.
+  - Denoise only if the noise survives at the chosen spp.
 - Encode at the end and mux the audio, for example:
   `ffmpeg -framerate 30 -i frames/%05d.png -i music.wav -c:v libx264 -pix_fmt yuv420p -crf 16 -c:a aac -b:a 320k -shortest -movflags +faststart final.mp4`
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Renders the final video of a browser build (three.js, WebGL) frame by frame in headless Chrome.
+// Renders the final video of a browser build (three.js, WebGPU or WebGL) frame by frame in headless Chrome.
 // Every frame averages K passes: the camera spread over the shutter (motion blur), plus whatever the page
 // jitters per pass (sub-pixel offset for antialiasing, light inside its disc for soft shadows). Frames are
 // written to disk and skipped on a restart, so a crash costs one frame. Scenes are joined with dissolves,
@@ -8,6 +8,7 @@
 // Usage:
 //   node final-render.mjs --url http://localhost:5173/?final=1 --scenes scenes.mjs --out cook/final
 //   options: --w 1920 --h 1080 --fps 30 --accum 12 --shutter 0.5 --xfade 1 --test 1 --only a,b --assemble-only
+//            --spp 256   passed to frame() as `spp`, for a page that path-traces its final frames
 //   --test N renders the first N seconds of every scene into <out>-test to check the pipeline.
 // Needs: Node 18+, ffmpeg on PATH, playwright-core (npm i -D playwright-core) and Google Chrome.
 //
@@ -18,6 +19,9 @@
 //        cams: K camera states [{ pos: [x,y,z], target: [x,y,z] }] spread over the shutter, middle one at index K>>1.
 //        Step the simulation once to `time`, render one pass per cam (add sub-pixel jitter per pass),
 //        average the passes, return a JPEG or PNG data URL.
+//        spp (only with --spp): samples per pixel for a path-traced page (three-gpu-pathtracer). Such a page
+//        renders the middle cam progressively to spp samples per frame; spread the samples over the cams
+//        for motion blur if it can. Pages that do not path-trace ignore it.
 //   end()                              resume the realtime loop
 //   sound(samples, seconds, scene)     optional -> Promise<base64 of 16-bit little-endian stereo PCM at 44.1 kHz>
 //        samples: listener states every 0.05 s, { pos, target }. Render the soundscape offline (OfflineAudioContext).
@@ -68,7 +72,7 @@ function wav(pcm) {
 
 // ------------------------------------------------------------------ render
 async function render() {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
   const errs = [];
   try {
     for (const s of scenes) {
@@ -93,7 +97,7 @@ async function render() {
       for (const [n, i] of todo.entries()) {
         const cams = [];
         for (let j = 0; j < K; j++) cams.push(camAt(s.keys, (i + ((j + 0.5) / K - 0.5) * SHUTTER) / Math.max(1, fullN - 1)));
-        const data = await page.evaluate((o) => window.cook.frame(o), { cams, fov: s.fov, time: (s.t0 ?? 0) + i / FPS, dt: 1 / FPS, scene: s.name });
+        const data = await page.evaluate((o) => window.cook.frame(o), { cams, fov: s.fov, time: (s.t0 ?? 0) + i / FPS, dt: 1 / FPS, scene: s.name, ...(args.spp ? { spp: +args.spp } : {}) });
         fs.writeFileSync(fname(i), Buffer.from(data.split(',')[1], 'base64'));
         if ((n + 1) % 30 === 0) {
           const spf = (Date.now() - t0) / 1000 / (n + 1);
